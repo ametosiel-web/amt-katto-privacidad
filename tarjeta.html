@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AMT Katto · Mis sellos</title>
+<style>body{margin:0;background:#0d0d0d;color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}
+.card{width:min(92vw,380px);border:1px solid #d4af37;border-radius:20px;padding:24px;background:#1a1a1a;text-align:center;box-sizing:border-box}
+h1{margin:0;letter-spacing:2px}.gold{color:#d4af37}.dots{display:flex;gap:8px;justify-content:center;margin:20px 0}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid #555;display:grid;place-items:center;color:#0d0d0d;font-size:14px}
+.dot.on{background:#d4af37;border-color:#d4af37}.dot.prize{border-color:#c8102e}small{color:#a0a0a0}</style></head>
+<body><div class="card"><h1>AMT <span class="gold">KATTO</span></h1><p id="nombre">Cargando…</p>
+<div class="dots" id="dots"></div><p id="estado"></p>
+<small>4.º sello: perfilado de ceja gratis · 8.º: corte gratis<br>Guarda esta página en tu pantalla de inicio.</small></div>
+<script>
+const t=new URLSearchParams(location.search).get('t');
+fetch('https://yqgxmavludeoaptjnueg.supabase.co/functions/v1/wallet-pass/datos/'+t)
+.then(r=>r.json()).then(d=>{
+ if(d.error){document.getElementById('nombre').textContent='Tarjeta no encontrada. Escríbenos por WhatsApp.';return;}
+ document.getElementById('nombre').textContent=d.nombre;
+ document.getElementById('dots').innerHTML=Array.from({length:8},(_,i)=>
+  `<span class="dot ${i<d.en_ciclo?'on':''} ${i===3||i===7?'prize':''}">${i===3?'✂':i===7?'★':''}</span>`).join('');
+ document.getElementById('estado').innerHTML=`<strong>${d.en_ciclo}/8 sellos</strong><br>`+
+  (d.premio?`🎉 Tienes ${d.premio.toLowerCase()}`:`Te faltan ${d.faltan} para tu ${d.siguiente.toLowerCase()}`);
+}).catch(()=>{document.getElementById('nombre').textContent='Sin conexión. Intenta de nuevo.';});
+</script></body></html>
